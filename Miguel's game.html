@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miguel's ExfilArea</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="reticle"></canvas>
+
+<div id="crosshair" class="hidden"><i class="ch t"></i><i class="ch b"></i><i class="ch l"></i><i class="ch r"></i><i class="ch d"></i></div>
+<div id="hitmarker"></div>
+<div id="mood"></div>
+<div id="vignette"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <canvas id="compass" width="520" height="44"></canvas>
+  <div id="raidInfo"></div>
+  <div id="killfeed"></div>
+  <div id="hpBox"><span class="lbl">HEALTH</span><span id="hpVal">100</span><div id="armorInfo"></div></div>
+  <div id="ammoBox"><div id="weaponName"></div><span class="lbl">AMMO</span><span id="ammoMag">0</span><span id="ammoRes">0</span></div>
+  <div id="dmgDirs"></div>
+  <div id="stamina"><i id="staminaFill"></i></div>
+  <div id="survival"><div class="sv"><span>THIRST</span><div class="bar"><i id="thirstFill"></i></div></div><div class="sv"><span>HUNGER</span><div class="bar"><i id="hungerFill"></i></div></div></div>
+  <div id="extractBar"><div id="extractFill"></div><span id="extractText"></span></div>
+</div>
+<div id="houseInfo" class="hidden"></div>
+<div id="prompt"></div>
+<div id="toast"></div>
+
+<!-- SPLASH (a click is needed before the browser allows sound) + INTRO -->
+<div id="splash" class="hidden"><div class="spTitle"><span class="h1small">Miguel's</span>ExfilArea</div><div class="spHint">Click to start</div></div>
+<div id="intro" class="hidden">
+  <i class="lbx top"></i><i class="lbx bot"></i>
+  <div id="introTitle"><span class="h1small">Miguel's</span>ExfilArea</div>
+  <div id="introSub"></div>
+  <div id="introFade"></div>
+  <div class="skip">Click / Space to skip</div>
+</div>
+
+<!-- MAIN MENU -->
+<div id="menu" class="overlay">
+  <div class="menuBox">
+    <h1><span class="h1small">Miguel's</span>ExfilArea</h1>
+    <div class="sub">an extraction shooter</div>
+    <button class="mbtn" id="btnNew">New game</button>
+    <button class="mbtn" id="btnContinue">Continue saved game</button>
+    <button class="mbtn" id="btnHow">How to play</button>
+    <button class="mbtn" id="btnSettings">Settings</button>
+    <button class="mbtn" id="btnCredits">Credits</button>
+    <button class="mbtn" id="btnExit">Quit</button>
+    <div id="saveInfo" class="small"></div>
+  </div>
+</div>
+
+<div id="howto" class="overlay hidden">
+  <div class="panel">
+    <h2>How to play</h2>
+    <p><b>Miguel's ExfilArea</b> is a first-person extraction shooter. Each <b>raid</b> drops you into a new, randomly generated map.
+    Find loot, fight or avoid the enemies, and reach one of the <b>exits</b> (a big black box with a radio antenna).
+    Stay within 1&nbsp;m of it for <b>5 seconds</b> to extract. Climb the watchtowers for a better view and better loot.
+    You can't shoot while sprinting, and sprinting uses stamina.</p>
+    <p>Every map mixes areas: forest, open fields with hedgerows, <b>towns</b> with a street grid, houses and apartment blocks
+    (climb to the roof!), a walled <b>hospital</b>, a fenced <b>military base</b> with towers and tents, a <b>mall</b>, and a
+    <b>port</b> with a pier on the sea. A GPU sometimes hides in a military tent - guarded by a <b>boss</b>.</p>
+    <p>The <b>weather</b> changes every raid: <b>clear</b>, <b>rain</b> (dark and loud) or <b>fog</b> (you can't see far -
+    but neither can the enemies).</p>
+    <p>Watch your <b>thirst</b> and <b>hunger</b> bars: at zero you start losing health. Bring water and tactical sausages
+    (or find them in houses) and press F to eat or drink. Bring <b>GPUs</b> home and install them in the safe-house
+    rack: each one earns money after every raid.</p>
+    <p>Your <b>safe container</b> (2×2) is never lost: press Tab in a raid, click an item and move it in — even if you die,
+    it's still there back home. Show off your best finds on the <b>trophy shelf</b> (up to 5 items).</p>
+    <p>Extract and you keep everything you carried. Die and you lose everything you brought in.
+    Back in the <b>safe-house</b>, use the terminal to sell loot and buy weapons, ammo, armour and backpacks.
+    You can only save the game in the safe-house.</p>
+    <table class="keys">
+      <tr><td>Mouse</td><td>Aim</td><td>Left click</td><td>Shoot / throw</td></tr>
+      <tr><td>Right click</td><td>Aim down sights (toggle)</td><td>W A S D</td><td>Move</td></tr>
+      <tr><td>Shift</td><td>Sprint</td><td>Space</td><td>Jump</td></tr>
+      <tr><td>C</td><td>Crouch</td><td>E</td><td>Use / pick up</td></tr>
+      <tr><td>R</td><td>Reload</td><td>Q</td><td>Switch weapon</td></tr>
+      <tr><td>H</td><td>Use healing syringe</td><td>Tab</td><td>Backpack</td></tr>
+      <tr><td>F</td><td>Eat / drink (from backpack)</td><td>Esc</td><td>Pause</td></tr>
+    </table>
+    <button class="mbtn back">Back</button>
+  </div>
+</div>
+
+<div id="credits" class="overlay hidden">
+  <div class="panel credits">
+    <h2>Credits</h2>
+    <p>Done by Claude with Miguel's help 🙂<br>
+    Thank you for playing.</p>
+    <button class="mbtn back">Back</button>
+  </div>
+</div>
+
+<!-- QUIT GAME -->
+<div id="quitDlg" class="overlay hidden">
+  <div class="menuBox">
+    <h2>Quit game</h2>
+    <div id="quitText" class="small"></div>
+    <button class="mbtn" id="btnQuitSave">Save and quit</button>
+    <button class="mbtn" id="btnQuitNoSave">Quit without saving</button>
+    <button class="mbtn" id="btnQuitCancel">Cancel</button>
+  </div>
+</div>
+<div id="bye" class="overlay hidden">
+  <div class="menuBox">
+    <h2>Thanks for playing</h2>
+    <div class="small">The browser did not let the game close this tab by itself. You can close it now.</div>
+    <button class="mbtn" id="btnByeBack">Back to main menu</button>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="overlay hidden">
+  <div class="menuBox">
+    <h2 id="pauseTitle">Paused</h2>
+    <div id="pauseText" class="small"></div>
+    <button class="mbtn" id="btnResume">Resume</button>
+    <button class="mbtn" id="btnPauseSave">Save game</button>
+    <button class="mbtn" id="btnPauseHow">How to play</button>
+    <button class="mbtn" id="btnPauseSettings">Settings</button>
+    <button class="mbtn" id="btnQuit">Quit to main menu</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="overlay hidden">
+  <div class="menuBox">
+    <h2>Settings</h2>
+    <div class="setRow"><span>Frame rate limit</span>
+      <div class="seg" id="fpsSeg"><button data-fps="30">30 FPS</button><button data-fps="60">60 FPS</button><button data-fps="90">90 FPS</button></div>
+    </div>
+    <div class="small" id="fpsNote">90 FPS needs a monitor of 90 Hz or more; on a 60 Hz screen the game runs at 60.</div>
+    <button class="mbtn back">Back</button>
+  </div>
+</div>
+
+<!-- TERMINAL -->
+<div id="terminal" class="overlay hidden">
+  <div class="term">
+    <div class="termHead"><span>SAFE-HOUSE TERMINAL</span><span id="termMoney"></span><button id="termClose" title="Close (Esc)">✕</button></div>
+    <div class="tabs">
+      <button data-tab="shop">Shop</button>
+      <button data-tab="loadout">Loadout &amp; storage</button>
+      <button data-tab="sell">Sell</button>
+      <button data-tab="gpu">GPU farm</button>
+      <button data-tab="trophies">Trophies</button>
+      <button data-tab="save">Save game</button>
+    </div>
+    <div id="termBody"></div>
+  </div>
+</div>
+
+<!-- INVENTORY -->
+<div id="inventory" class="overlay hidden">
+  <div class="term inv">
+    <div class="termHead"><span>BACKPACK</span><span id="invValue"></span><button id="invClose" title="Close (Tab)">✕</button></div>
+    <div class="invWrap">
+      <div>
+        <div class="sec">BACKPACK</div>
+        <div id="invGrid"></div>
+        <div class="sec">SAFE CONTAINER <span class="small">(2×2 · kept even if you die)</span></div>
+        <div id="safeGrid"></div>
+        <div class="small">Drag to move · R / right click while dragging to turn · click for options</div>
+      </div>
+      <div id="invActions"></div>
+      <div id="invSide"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT (death / extract) -->
+<div id="result" class="overlay hidden">
+  <div class="panel">
+    <h2 id="resultTitle"></h2>
+    <div id="resultText"></div>
+    <button class="mbtn" id="resultBtn">Return to safe-house</button>
+  </div>
+</div>
+
+<div id="loading" class="overlay hidden"><div class="loadTxt">Generating raid…</div></div>
+
+<!-- three.js r128 is bundled locally so the game works offline -->
+<script src="js/vendor/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/models.js"></script>
+<script src="js/models2.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/world.js"></script>
+<script src="js/buildings.js"></script>
+<script src="js/biomes.js"></script>
+<script src="js/house.js"></script>
+<script src="js/enemy.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
